@@ -1,19 +1,16 @@
 /* =========================================================
-   1. VARIÁVEIS DE CORES (Identidade Visual GeekStorm)
+   1. CORES OFICIAIS GEEKSTORM E VARIÁVEIS
    ========================================================= */
 :root {
-    --gs-blue: #094069;      /* Azul oficial GeekStorm */
-    --gs-yellow: #faba09;    /* Amarelo oficial GeekStorm */
-    --bg-dark: #12161f;      /* Fundo escuro da aplicação */
-    --card-bg: #1c2230;      /* Fundo dos painéis de controlo */
-    --text-light: #ffffff;   /* Texto branco */
+    --gs-blue: #094069;
+    --gs-yellow: #faba09;
+    --bg-dark: #12161f;
+    --card-bg: #1c2230;
+    --text-light: #ffffff;
 }
 
-/* =========================================================
-   2. RESET E ESTILOS GERAIS DA PÁGINA
-   ========================================================= */
 * {
-    box-sizing: border-box; /* Inclui bordas e espaçamentos no cálculo de largura */
+    box-sizing: border-box;
     margin: 0;
     padding: 0;
     font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
@@ -26,10 +23,9 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 18px;
+    gap: 16px;
 }
 
-/* Cabeçalho da ferramenta */
 header {
     text-align: center;
     border-bottom: 2px solid var(--gs-yellow);
@@ -51,21 +47,19 @@ header p {
     margin-top: 4px;
 }
 
-/* Contentor principal que limita a largura em ecrãs grandes */
 .container {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: 14px;
     width: 100%;
     max-width: 900px;
 }
 
 /* =========================================================
-   3. ÁREA DE PRÉ-VISUALIZAÇÃO (CANVAS + FUNDO TRANSPARENTE)
+   2. PRÉ-VISUALIZAÇÃO (FUNDO TRANSPARENTE EM XADREZ)
    ========================================================= */
 .preview-wrapper {
     width: 100%;
-    /* Padrão em xadrez cinzento para simular transparência */
     background-color: #222;
     background-image: 
         linear-gradient(45deg, #2e2e2e 25%, transparent 25%), 
@@ -80,14 +74,12 @@ header p {
     position: relative;
 }
 
-/* Faz o Canvas ajustar-se à largura do telemóvel mantendo a proporção 16:9 */
 canvas {
     width: 100%;
     height: auto;
     display: block;
 }
 
-/* Etiqueta no canto superior direito a indicar a resolução atual */
 .badge-preview {
     position: absolute;
     top: 10px;
@@ -102,40 +94,87 @@ canvas {
 }
 
 /* =========================================================
-   4. BOTÃO DE DOWNLOAD E PAINEL DE CONTROLOS
+   3. BOTÕES DE ANIMAÇÃO E EXPORTAÇÃO
    ========================================================= */
-.btn-download {
-    background-color: var(--gs-yellow);
-    color: #052640;
+.action-buttons {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+}
+
+@media (min-width: 650px) {
+    .action-buttons {
+        grid-template-columns: 1fr 1.3fr 1fr;
+    }
+}
+
+button {
     font-weight: 800;
-    font-size: 1rem;
-    padding: 14px;
+    font-size: 0.92rem;
+    padding: 13px 12px;
     border: none;
     border-radius: 8px;
     cursor: pointer;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
-    width: 100%;
+    letter-spacing: 0.4px;
+    transition: transform 0.1s, opacity 0.2s;
 }
 
-.btn-download:active {
+button:active {
     transform: scale(0.98);
 }
 
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.btn-primary {
+    background-color: var(--gs-yellow);
+    color: #052640;
+}
+
+.btn-secondary {
+    background-color: var(--gs-blue);
+    color: var(--gs-yellow);
+    border: 1px solid var(--gs-yellow);
+}
+
+.btn-outline {
+    background-color: #262f42;
+    color: var(--text-light);
+    border: 1px solid #4a5568;
+}
+
+.status-msg {
+    font-size: 0.85rem;
+    color: var(--gs-yellow);
+    text-align: center;
+    display: none;
+    background: rgba(9, 64, 105, 0.4);
+    padding: 8px;
+    border-radius: 6px;
+}
+
+/* =========================================================
+   4. PAINEL DE CONTROLOS
+   ========================================================= */
 .controls {
     background-color: var(--card-bg);
     padding: 16px;
     border-radius: 12px;
     display: grid;
-    grid-template-columns: 1fr; /* 1 coluna no telemóvel */
+    grid-template-columns: 1fr;
     gap: 14px;
     border: 1px solid #2d3748;
 }
 
-/* Em ecrãs maiores (tablets/PC), passa a 2 colunas */
 @media (min-width: 650px) {
     .controls {
         grid-template-columns: 1fr 1fr;
+    }
+    .full-width {
+        grid-column: span 2;
     }
 }
 
@@ -151,13 +190,20 @@ label {
     color: var(--gs-yellow);
 }
 
+label code {
+    background: #0f131a;
+    padding: 2px 5px;
+    border-radius: 4px;
+    color: #fff;
+}
+
 input[type="text"], select, input[type="file"] {
     background-color: #0f131a;
     border: 1px solid #374151;
     color: white;
     padding: 10px 12px;
     border-radius: 8px;
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     outline: none;
     width: 100%;
 }
@@ -170,12 +216,4 @@ input[type="range"] {
     accent-color: var(--gs-yellow);
     cursor: pointer;
     width: 100%;
-}
-
-/* Caixa de aviso caso o download falhe dentro de um editor mobile */
-.status-msg {
-    font-size: 0.85rem;
-    color: var(--gs-yellow);
-    text-align: center;
-    display: none;
 }

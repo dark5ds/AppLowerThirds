@@ -1,48 +1,45 @@
 <!DOCTYPE html>
 <html lang="pt-PT">
 <head>
-    <!-- Define a codificação de caracteres para suportar acentos em português -->
     <meta charset="UTF-8">
-    <!-- Garante que a página se adapta bem ao ecrã do telemóvel -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeekStorm - Gerador de Lower Thirds</title>
-    <!-- Liga este HTML ao ficheiro de estilos CSS -->
+    <title>GeekStorm - Lower Thirds Animados v2</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <!-- Cabeçalho da aplicação -->
     <header>
-        <h1>GeekStorm Lower Thirds</h1>
-        <p>Gerador transparente para podcasts em vídeo (1080p / 720p)</p>
+        <h1>GeekStorm Lower Thirds v2</h1>
+        <p>Gerador animado com moldura, logo e transparência (1080p / 720p)</p>
     </header>
 
     <div class="container">
-        <!-- Área onde o Lower Third é desenhado em tempo real -->
+        <!-- Pré-visualização -->
         <div class="preview-wrapper">
             <span class="badge-preview" id="resBadge">1920x1080 (Full HD)</span>
             <canvas id="ltCanvas" width="1920" height="1080"></canvas>
         </div>
 
-        <!-- Botão para guardar a imagem PNG -->
-        <button type="button" class="btn-download" id="downloadBtn">Descarregar PNG Transparente</button>
+        <!-- Botões de Ação (Animação e Exportação) -->
+        <div class="action-buttons">
+            <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (5s)</button>
+            <button type="button" class="btn-primary" id="recordVideoBtn">🎥 Gravar Vídeo (.webm)</button>
+            <button type="button" class="btn-outline" id="downloadPngBtn">🖼️ PNG Estático</button>
+        </div>
         <p class="status-msg" id="statusMsg"></p>
 
-        <!-- Painel de controlos -->
+        <!-- Controlos -->
         <div class="controls">
-            <!-- Campo: Nome -->
             <div class="input-group">
                 <label for="hostName">Nome do Host / Convidado</label>
                 <input type="text" id="hostName" value="Roberto Coutinho" placeholder="Ex: Ricardo Araújo">
             </div>
 
-            <!-- Campo: @ da rede social -->
             <div class="input-group">
                 <label for="socialHandle">Handle (@ Rede Social)</label>
                 <input type="text" id="socialHandle" value="@geekstorm.pt" placeholder="Ex: @utilizador">
             </div>
 
-            <!-- Seletor: Ícone da Rede Social -->
             <div class="input-group">
                 <label for="socialNetwork">Rede Social (Ícone)</label>
                 <select id="socialNetwork">
@@ -55,7 +52,6 @@
                 </select>
             </div>
 
-            <!-- Seletor: Resolução 1080p ou 720p -->
             <div class="input-group">
                 <label for="resolution">Resolução de Exportação</label>
                 <select id="resolution">
@@ -64,21 +60,24 @@
                 </select>
             </div>
 
-            <!-- Upload da foto sem fundo -->
             <div class="input-group">
-                <label for="avatarInput">Imagem sem fundo (PNG)</label>
+                <label for="avatarInput">Foto do Host/Convidado (PNG sem fundo)</label>
                 <input type="file" id="avatarInput" accept="image/*">
             </div>
 
-            <!-- Controlo deslizante para aumentar ou diminuir a foto -->
             <div class="input-group">
-                <label for="imgScale">Tamanho da Imagem: <span id="scaleVal">100%</span></label>
-                <input type="range" id="imgScale" min="60" max="150" value="100">
+                <label for="imgScale">Zoom da Foto na Moldura: <span id="scaleVal">100%</span></label>
+                <input type="range" id="imgScale" min="70" max="150" value="100">
+            </div>
+
+            <div class="input-group full-width">
+                <label for="logoInput">Logo (Carrega automático de <code>logo/logo.png</code> ou escolhe aqui se falhar)</label>
+                <input type="file" id="logoInput" accept="image/*">
             </div>
         </div>
     </div>
 
-    <!-- Liga este HTML ao ficheiro de programação JavaScript -->
     <script src="script.js"></script>
 </body>
 </html>
+
