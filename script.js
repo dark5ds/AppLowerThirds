@@ -21,7 +21,7 @@ const THEMES = {
     gs_podcast: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/GS-Pod-Logo.png' },
     fora_consola: { blue: '#000000', dark: '#094069', yellow: '#f3b509', white: '#faba09', logo: 'logo/ForaDaConsola-logo.png' },
     ficha_tecnica: { blue: '#ffffff', dark: '#eeeeee', yellow: '#faba09', white: '#faba09', logo: 'logo/FichaTecnica-logo.png' },
-    ntsc: { blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#024101', logo: 'logo/NTSC-logo.png' },
+    ntsc: { blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#337032', logo: 'logo/NTSC-logo.png' },
     discussio_dorayakis: { blue: '#f6e7d5', dark: '#dbae97', yellow: '#432a19', white: '#432a19', logo: 'logo/DD-logo.png' }
 };
 
