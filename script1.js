@@ -1,5 +1,5 @@
 /* =========================================================
-   GEEKSTORM LOWER THIRDS v2 - MASTER SCRIPT (ULTIMATE FIX)
+   GEEKSTORM LOWER THIRDS v2 - FINAL MASTER SCRIPT (UNIFIED)
    ========================================================= */
 
 /* =========================================================
@@ -13,7 +13,7 @@ let animFrameId = null;
 
 let COLOR_BLUE = '#094069';         
 let COLOR_BLUE_DARK = '#052640';    
-let COLOR_YELLOW = '#faba09';       
+const COLOR_YELLOW = '#faba09';       
 let COLOR_WHITE = '#ffffff';        
 let LOGO_PATH = 'logo/logo.png';
 
@@ -83,6 +83,7 @@ function optimizeImageToCanvas(img, maxHeight) {
 
 function loadDefaultLogo() {
     const img = new Image();
+    img.crossOrigin = "anonymous"; // PREVINE O ERRO DE SEGURANÇA
     img.onload = () => { cachedLogoCanvas = optimizeImageToCanvas(img, 180); scheduleDraw(); };
     img.onerror = () => { cachedLogoCanvas = null; };
     img.src = LOGO_PATH;
@@ -132,14 +133,44 @@ function drawPlaceholderAvatar(ctx, x, y, width, height, scale) {
    4. CORE: ANIMAÇÃO E DESENHO (LAYOUTS)
    ========================================================= */
 function getAnimationProgress(elapsedMs) {
-    let frameProgress = 1;
-    let barProgress = 1;
-    if (elapsedMs < 1000) { frameProgress = easeOutCubic(Math.max(0, elapsedMs / 1000)); } 
-    else if (elapsedMs > 5500) { frameProgress = 1 - easeInCubic(Math.min(1, (elapsedMs - 5500) / 1500)); }
-    if (elapsedMs < 600) { barProgress = 0; } 
-    else if (elapsedMs < 1600) { barProgress = easeOutCubic((elapsedMs - 600) / 1000); }
-    else if (elapsedMs > 5000 && elapsedMs <= 6000) { barProgress = 1 - easeInCubic((elapsedMs - 5000) / 1000); }
-    else if (elapsedMs > 6000) { barProgress = 0; }
+    let frameProgress = 1; // O Avatar/Frame
+    let barProgress = 1;   // A Barra/Pílula
+
+    // --- TEMPO DE ENTRADA (O "Surgimento") ---
+    // Queremos que a ação de entrar dure cerca de 2.5 segundos
+    if (elapsedMs < 2500) {
+        // A barra começa a entrar imediatamente, mas de forma muito suave
+        barProgress = easeOutCubic(elapsedMs / 2500);
+
+        // O Avatar (Frame) entra um pouco depois da barra, para criar profundidade
+        if (elapsedMs < 1500) {
+            frameProgress = easeOutCubic(elapsedMs / 1500);
+        } else {
+            frameProgress = 1;
+        }
+    }
+
+    // --- TEMPO DE SUSTENTAÇÃO (O momento de leitura) ---
+    // Entre os 3s e os 4s, o conteúdo está parado e perfeito.
+
+    // --- TEMPO DE SAÍDA (O "Desaparecimento") ---
+    // A saída começa aos 4 segundos e dura até aos 7 segundos.
+    if (elapsedMs > 4000) {
+        // A barra começa a sair aos 4s
+        if (elapsedMs <= 6000) {
+            barProgress = 1 - easeInCubic((elapsedMs - 4000) / 2000);
+        } else {
+            barProgress = 0;
+        }
+
+        // O avatar começa a sair um pouco depois da barra (aos 4.5s)
+        if (elapsedMs < 6500) {
+            frameProgress = 1 - easeInCubic((elapsedMs - 4500) / 2000);
+        } else {
+            frameProgress = 0;
+        }
+    }
+
     return { frameProgress, barProgress };
 }
 
@@ -225,45 +256,32 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
                 ctx.drawImage(cachedAvatarCanvas, photoX, photoY, finalW, finalH);
             } else { drawPlaceholderAvatar(ctx, frameX, frameY + (10 * scale), frameW, frameH - (10 * scale), scale); }
             ctx.restore();
-            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale; roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius); ctx.stroke();
+            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale;
+            roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius); ctx.stroke();
             ctx.restore();
         }
 
-    // --- LAYOUT COMPACTO (PÍLULA ANIMADA) ---
+        // --- LAYOUT COMPACTO (A PÍLULA INTEGRADA E ANIMADA) ---
     } else {
         const pillWidth = 550 * scale; const pillHeight = 90 * scale; const pillRadius = 45 * scale;
         const pillY = H - marginY - pillHeight; const pillX_base = marginX;
 
-        // 1. ANIMAÇÃO DO AVATAR (Pop-in centralizado na pílula)
-        if (frameProgress > 0.01) {
-            const avatarSize = 70 * scale; 
-            const avatarX = pillX_base + 10 * scale;
-            const avatarY = pillY + (pillHeight - avatarSize) / 2;
-            const scalePop = easeOutCubic(frameProgress); 
-            const currentAvatarSize = avatarSize * scalePop;
-
-            ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 15 * scale; ctx.shadowOffsetY = 10 * scale;
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; roundRect(ctx, pillX_base, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
-            ctx.restore();
-
-            // Desenho do Avatar Circular
-            ctx.save();
-            ctx.beginPath(); ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2); ctx.clip();
-            if (cachedAvatarCanvas) { ctx.drawImage(cachedAvatarCanvas, avatarX, avatarY, currentAvatarSize, currentAvatarSize); } 
-            else { drawPlaceholderAvatar(ctx, avatarX, avatarY, currentAvatarSize, currentAvatarSize, 1); }
-            ctx.restore();
-            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 3 * scale;
-            ctx.beginPath(); ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2); ctx.stroke();
-        }
-
-        // 2. ANIMAÇÃO DA BARRA (Slide da Pílula)
+        // 1. ANIMAÇÃO DA BARRA (A Pílula)
         if (barProgress > 0.01) {
             const pillX_animated = pillX_base - (1 - barProgress) * pillWidth;
+            
             ctx.save();
+            // Sombra e Fundo
+            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 15 * scale; ctx.shadowOffsetY = 10 * scale;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; roundRect(ctx, pillX_animated, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
+            
+            // Fundo da Pílula (Cor Principal)
             ctx.fillStyle = COLOR_BLUE; roundRect(ctx, pillX_animated, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
+            
+            // Detalhe Amarelo
             ctx.fillStyle = COLOR_YELLOW; roundRect(ctx, pillX_animated + pillWidth - (14 * scale), pillY, 14 * scale, pillHeight, 6 * scale); ctx.fill();
 
+            // Texto
             const textStartX = pillX_animated + 90 * scale;
             ctx.fillStyle = COLOR_WHITE; ctx.font = '800 ' + (32 * scale) + 'px "Segoe UI", sans-serif';
             ctx.textBaseline = 'top'; ctx.fillText(name, textStartX, pillY + 15 * scale);
@@ -271,6 +289,8 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
                 ctx.fillStyle = COLOR_YELLOW; ctx.font = '600 ' + (20 * scale) + 'px "Segoe UI", sans-serif';
                 ctx.textBaseline = 'top'; ctx.fillText(handle, textStartX, pillY + 50 * scale);
             }
+
+            // Logo (Sticker)
             if (cachedLogoCanvas) {
                 ctx.save();
                 const logoSize = 55 * scale; const logoX = pillX_animated + pillWidth - logoSize - 10 * scale;
@@ -280,8 +300,43 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
             }
             ctx.restore();
         }
+
+        // 2. ANIMAÇÃO DO AVATAR (Pop-in, agora UNIDO à barra)
+        if (frameProgress > 0.01) {
+            // O segredo: O avatar usa a posição X animada da barra!
+            const barWidthAtThisMoment = (barProgress * pillWidth); 
+            // Calculamos onde a barra está neste exato frame para o avatar não flutuar
+            const pillX_current = pillX_base - (1 - barProgress) * pillWidth;
+
+            const avatarSize = 70 * scale; 
+            const avatarX = pillX_current + 10 * scale; // Agora está preso ao pillX_current!
+            const avatarY = pillY + (pillHeight - avatarSize) / 2;
+            const scalePop = easeOutCubic(frameProgress); 
+            const currentAvatarSize = avatarSize * scalePop;
+
+            ctx.save();
+            // Sombra e Fundo (Atrás do avatar)
+            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 10 * scale; ctx.shadowOffsetY = 5 * scale;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; roundRect(ctx, pillX_current, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
+            
+            // Desenho do Avatar Circular
+            ctx.beginPath(); 
+            ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2); 
+            ctx.clip();
+            if (cachedAvatarCanvas) { 
+                ctx.drawImage(cachedAvatarCanvas, avatarX, avatarY, currentAvatarSize, currentAvatarSize); 
+            } else { 
+                drawPlaceholderAvatar(ctx, avatarX, avatarY, currentAvatarSize, currentAvatarSize, 1); 
+            }
+            ctx.restore();
+
+            // Borda do Avatar
+            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 3 * scale;
+            ctx.beginPath(); ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2); ctx.stroke();
+        }
     }
 }
+
 
 /* =========================================================
    5. EVENT LISTENERS E EXPORTAÇÃO
