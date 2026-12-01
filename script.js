@@ -27,11 +27,38 @@ let cachedLogoCanvas = null;   // Logo otimizado da GeekStorm
 let renderPending = false;
 let isAnimating = false;
 let animFrameId = null;
-
+/*
 const COLOR_BLUE = '#094069';
 const COLOR_BLUE_DARK = '#052640';
 const COLOR_YELLOW = '#faba09';
 const COLOR_WHITE = '#ffffff';
+*/
+let COLOR_BLUE = '#094069';         // Cor Primária (Fundo/Barra)
+let COLOR_BLUE_DARK = '#052640';    // Cor Secundária (Gradiente/Sombra)
+let COLOR_YELLOW = '#faba09';       // Cor de Destaque (Accent)
+let COLOR_WHITE = '#ffffff';        // Cor de Texto/Contraste
+let LOGO_PATH = 'logo/logo.png';    // Caminho do Logo
+
+const THEMES = {
+    default: {
+        blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png'
+    },
+    gs_podcast: {
+        blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png'
+    },
+    fora_consola: {
+        blue: '#000000', dark: '#094069', yellow: '#f3b509', white: '#faba09', logo: 'logo/logo.png'
+    },
+    ficha_tecnica: {
+        blue: '#ffffff', dark: '#eeeeee', yellow: '#faba09', white: '#faba09', logo: 'logo/logo.png'
+    },
+    ntsc: {
+        blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#024101', logo: 'logo/logo.png'
+    },
+    discussao_dorayakis: {
+        blue: '#f6e7d5', dark: '#dbae97', yellow: '#432a19', white: '#432a19', logo: 'logo/logo.png'
+    }
+};
 
 const ANIM_DURATION_MS = 7000; // Duração total exata: 5 segundos
 
@@ -61,7 +88,7 @@ function loadDefaultLogo() {
     img.onerror = function() {
         cachedLogoCanvas = null;
     };
-    img.src = 'logo/logo.png';
+    img.src = LOGO_PATH;
 }
 
 // Upload manual da foto do host/convidado
@@ -574,6 +601,31 @@ downloadPngBtn.addEventListener('click', function() {
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }, 'image/png');
 });
+
+function applyTheme(themeKey) {
+    const theme = THEMES[themeKey];
+    if (!theme) return;
+
+    // Atualiza as variáveis de cor globais
+    COLOR_BLUE = theme.blue;
+    COLOR_BLUE_DARK = theme.dark;
+    COLOR_YELLOW = theme.yellow;
+    COLOR_WHITE = theme.white;
+    
+    // Atualiza o caminho do logo (para o caso do NTSC/outros terem logos diferentes)
+    LOGO_PATH = theme.logo;
+
+    // Recarrega o logo por segurança e redesenha
+    loadDefaultLogo(); 
+    scheduleDraw();
+}
+
+// Escuta quando o utilizador muda o podcast no Select
+document.getElementById('podcastSelect').addEventListener('change', function(e) {
+    applyTheme(e.target.value);
+});
+
+
 
 // Arranque inicial
 

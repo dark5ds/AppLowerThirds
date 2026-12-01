@@ -22,7 +22,7 @@
 
         <!-- Botões de Ação (Animação e Exportação) -->
         <div class="action-buttons">
-            <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (5s)</button>
+            <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (7s)</button>
             <button type="button" class="btn-primary" id="recordVideoBtn">🎥 Gravar Vídeo (.webm)</button>
             <button type="button" class="btn-outline" id="downloadPngBtn">🖼️ PNG Estático</button>
         </div>
@@ -74,6 +74,18 @@
                 <label for="logoInput">Logo (Carrega automático de <code>logo/logo.png</code> ou escolhe aqui se falhar)</label>
                 <input type="file" id="logoInput" accept="image/*">
             </div>
+            <div class="input-group">
+                    <label for="podcastSelect">Podcast / Programa</label>
+                        <select id="podcastSelect">
+                        <option value="default">GeekStorm (Padrão)</option>
+                        <option value="gs_podcast">GS - o Podcast</option>
+                        <option value="fora_consola">Fora da Consola</option>
+                        <option value="ficha_tecnica">Ficha Técnica</option>
+                        <option value="ntsc">NTSC</option>
+                        <option value="discussao_dorayakis">Discussão e Dorayakis</option>
+                    </select>
+                </div>
+
         </div>
     </div>
 
