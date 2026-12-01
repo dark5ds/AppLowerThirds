@@ -1,6 +1,5 @@
 /* =========================================================
-   GEEKSTORM LOWER THIRDS v2 - MASTER SCRIPT (FINAL)
-   Funcionalidades: 7s Anim, Temas, Layout Clássico & Compacto (Animado)
+   GEEKSTORM LOWER THIRDS v2 - MASTER SCRIPT (ULTIMATE FIX)
    ========================================================= */
 
 /* =========================================================
@@ -12,34 +11,21 @@ let renderPending = false;
 let isAnimating = false;
 let animFrameId = null;
 
-// Variáveis de cor dinâmicas
 let COLOR_BLUE = '#094069';         
 let COLOR_BLUE_DARK = '#052640';    
 let COLOR_YELLOW = '#faba09';       
 let COLOR_WHITE = '#ffffff';        
 let LOGO_PATH = 'logo/logo.png';
 
-const ANIM_DURATION_MS = 7000; // 7 segundos
+const ANIM_DURATION_MS = 7000; 
 
 const THEMES = {
-    default: {
-        blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png'
-    },
-    gs_podcast: {
-        blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png'
-    },
-    fora_consola: {
-        blue: '#000000', dark: '#094069', yellow: '#f3b509', white: '#faba09', logo: 'logo/logo.png'
-    },
-    ficha_tecnica: {
-        blue: '#ffffff', dark: '#eeeeee', yellow: '#faba09', white: '#faba09', logo: 'logo/logo.png'
-    },
-    ntsc: {
-        blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#024101', logo: 'logo/logo.png'
-    },
-    discussao_dorayakis: {
-        blue: '#f6e7d5', dark: '#dbae97', yellow: '#432a19', white: '#432a19', logo: 'logo/logo.png'
-    }
+    default: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png' },
+    gs_podcast: { blue: '#094069', dark: '#052640', yellow: '#faba09', white: '#ffffff', logo: 'logo/logo.png' },
+    fora_consola: { blue: '#000000', dark: '#094069', yellow: '#f3b509', white: '#faba09', logo: 'logo/logo.png' },
+    ficha_tecnica: { blue: '#ffffff', dark: '#eeeeee', yellow: '#faba09', white: '#faba09', logo: 'logo/logo.png' },
+    ntsc: { blue: '#00010b', dark: '#024101', yellow: '#aa9405', white: '#024101', logo: 'logo/logo.png' },
+    discussio_dorayakis: { blue: '#f6e7d5', dark: '#dbae97', yellow: '#432a19', white: '#432a19', logo: 'logo/logo.png' }
 };
 
 /* =========================================================
@@ -114,8 +100,7 @@ function applyTheme(themeKey) {
 }
 
 function drawSocialIcon(ctx, type, x, y, size, color) {
-    ctx.save();
-    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = size * 0.12;
+    ctx.save(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = size * 0.12;
     if (type === 'instagram') {
         roundRect(ctx, x, y, size, size, size * 0.28); ctx.stroke();
         ctx.beginPath(); ctx.arc(x + size / 2, y + size / 2, size * 0.22, 0, Math.PI * 2); ctx.stroke();
@@ -149,15 +134,12 @@ function drawPlaceholderAvatar(ctx, x, y, width, height, scale) {
 function getAnimationProgress(elapsedMs) {
     let frameProgress = 1;
     let barProgress = 1;
-
     if (elapsedMs < 1000) { frameProgress = easeOutCubic(Math.max(0, elapsedMs / 1000)); } 
     else if (elapsedMs > 5500) { frameProgress = 1 - easeInCubic(Math.min(1, (elapsedMs - 5500) / 1500)); }
-
     if (elapsedMs < 600) { barProgress = 0; } 
     else if (elapsedMs < 1600) { barProgress = easeOutCubic((elapsedMs - 600) / 1000); }
     else if (elapsedMs > 5000 && elapsedMs <= 6000) { barProgress = 1 - easeInCubic((elapsedMs - 5000) / 1000); }
     else if (elapsedMs > 6000) { barProgress = 0; }
-
     return { frameProgress, barProgress };
 }
 
@@ -171,7 +153,6 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
     const layout = layoutSelect.value;
     const marginX = 65 * scale; const marginY = 60 * scale;
 
-    // --- LAYOUT CLÁSSICO ---
     if (layout === 'classic') {
         const frameW = 215 * scale; const frameH = 265 * scale; const frameRadius = 18 * scale;
         const maxOffsetY = frameH + marginY + (150 * scale);
@@ -244,28 +225,29 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
                 ctx.drawImage(cachedAvatarCanvas, photoX, photoY, finalW, finalH);
             } else { drawPlaceholderAvatar(ctx, frameX, frameY + (10 * scale), frameW, frameH - (10 * scale), scale); }
             ctx.restore();
-            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale;
-            roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius); ctx.stroke();
+            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale; roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius); ctx.stroke();
             ctx.restore();
         }
 
-    // --- LAYOUT COMPACTO (A PÍLULA ANIMADA) ---
+    // --- LAYOUT COMPACTO (PÍLULA ANIMADA) ---
     } else {
         const pillWidth = 550 * scale; const pillHeight = 90 * scale; const pillRadius = 45 * scale;
         const pillY = H - marginY - pillHeight; const pillX_base = marginX;
 
-        // 1. ANIMAÇÃO DA FOTO (Pop-in do Avatar)
+        // 1. ANIMAÇÃO DO AVATAR (Pop-in centralizado na pílula)
         if (frameProgress > 0.01) {
-            const avatarSize = 70 * scale; const avatarX = pillX_base + 10 * scale;
+            const avatarSize = 70 * scale; 
+            const avatarX = pillX_base + 10 * scale;
             const avatarY = pillY + (pillHeight - avatarSize) / 2;
             const scalePop = easeOutCubic(frameProgress); 
             const currentAvatarSize = avatarSize * scalePop;
 
             ctx.save();
-            ctx.shadowColor = 'rgba(0,0,0,0.4)'; ctx.shadowBlur = 20 * scale; ctx.shadowOffsetY = 10 * scale;
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.4)'; roundRect(ctx, pillX_base, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
+            ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 15 * scale; ctx.shadowOffsetY = 10 * scale;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)'; roundRect(ctx, pillX_base, pillY, pillWidth, pillHeight, pillRadius); ctx.fill();
             ctx.restore();
 
+            // Desenho do Avatar Circular
             ctx.save();
             ctx.beginPath(); ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2); ctx.clip();
             if (cachedAvatarCanvas) { ctx.drawImage(cachedAvatarCanvas, avatarX, avatarY, currentAvatarSize, currentAvatarSize); } 
@@ -360,13 +342,11 @@ recordVideoBtn.addEventListener('click', () => {
     isAnimating = true; recordVideoBtn.textContent = '🔴 A gravar...';
     const stream = canvas.captureStream(30);
     const chunks = [];
-    
     let mimeType = 'video/webm;codecs=vp9';
     if (!MediaRecorder.isTypeSupported(mimeType)) {
         mimeType = 'video/webm;codecs=vp8';
         if (!MediaRecorder.isTypeSupported(mimeType)) mimeType = 'video/webm';
     }
-
     const recorder = new MediaRecorder(stream, { mimeType });
     recorder.ondataavailable = e => chunks.push(e.data);
     recorder.onstop = () => {
@@ -402,3 +382,4 @@ downloadPngBtn.addEventListener('click', () => {
 
 loadDefaultLogo();
 scheduleDraw();
+
