@@ -56,6 +56,8 @@ const playAnimBtn = document.getElementById('playAnimBtn');
 const recordVideoBtn = document.getElementById('recordVideoBtn');
 const downloadPngBtn = document.getElementById('downloadPngBtn');
 const statusMsg = document.getElementById('statusMsg');
+const layoutSelect = document.getElementById('layoutSelect');
+
 
 /* =========================================================
    3. FUNÇÕES DE UTILIDADE E OTIMIZAÇÃO
@@ -178,124 +180,223 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
     const handle = socialHandleInput.value.trim();
     const network = socialNetworkInput.value;
     const imgMultiplier = parseInt(imgScaleInput.value, 10) / 100;
+    const layout = layoutSelect.value;
 
-    const marginX = 65 * scale; const marginY = 60 * scale;
-    const frameW = 215 * scale; const frameH = 265 * scale; const frameRadius = 18 * scale;
-    const maxOffsetY = frameH + marginY + (150 * scale);
-    const currentOffsetY = (1 - frameProgress) * maxOffsetY;
-    const frameX = marginX;
-    const frameY = (H - marginY - frameH) + currentOffsetY;
+    const marginX = 65 * scale;
+    const marginY = 60 * scale;
 
-    const barHeight = 136 * scale;
-    const barY = frameY + frameH - barHeight - (10 * scale);
-    const barStartX = frameX + frameW - (8 * scale);
+    // --- SEGUINDO O ESTILO CLÁSSICO (O que já tens) ---
+    if (layout === 'classic') {
+        const frameW = 215 * scale;
+        const frameH = 265 * scale;
+        const frameRadius = 18 * scale;
+        const maxOffsetY = frameH + marginY + (150 * scale);
+        const currentOffsetY = (1 - frameProgress) * maxOffsetY;
+        const frameX = marginX;
+        const frameY = (H - marginY - frameH) + currentOffsetY;
 
-    const nameFontSize = 46 * scale;
-    const handleFontSize = 27 * scale;
-    ctx.font = '800 ' + nameFontSize + 'px "Segoe UI", Roboto, sans-serif';
-    const nameWidth = ctx.measureText(name).width;
-    ctx.font = '600 ' + handleFontSize + 'px "Segoe UI", Roboto, sans-serif';
-    const iconSpace = (network !== 'none' && handle) ? (36 * scale) : 0;
-    const handleWidth = handle ? (ctx.measureText(handle).width + iconSpace) : 0;
+        const barHeight = 136 * scale;
+        const barY = frameY + frameH - barHeight - (10 * scale);
+        const barStartX = frameX + frameW - (8 * scale);
 
-    const logoSize = 65 * scale; 
-    const logoPadding = 10 * scale;
-    const reservedSpaceForLogo = logoSize + (15 * scale); 
-    const contentWidth = Math.max(nameWidth, handleWidth);
-    const paddingLeft = 44 * scale; const paddingRight = 48 * scale;
-    const accentStripeWidth = 14 * scale;
-    const boxWidth = Math.max(380 * scale, contentWidth + paddingLeft + paddingRight + reservedSpaceForLogo);
-
-    if (barProgress > 0.01) {
-        ctx.save();
-        ctx.beginPath();
-        ctx.rect(barStartX, barY - (20 * scale), boxWidth + (40 * scale), barHeight + (40 * scale));
-        ctx.clip();
-
-        const animatedBoxX = barStartX - (1 - barProgress) * boxWidth;
-
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
-        roundRect(ctx, animatedBoxX + (6 * scale), barY + (8 * scale), boxWidth, barHeight, 14 * scale);
-        ctx.fill();
-        ctx.fillStyle = COLOR_BLUE;
-        roundRect(ctx, animatedBoxX, barY, boxWidth, barHeight, 14 * scale);
-        ctx.fill();
-        ctx.fillStyle = COLOR_YELLOW;
-        roundRect(ctx, animatedBoxX + boxWidth - accentStripeWidth, barY, accentStripeWidth, barHeight, 6 * scale);
-        ctx.fill();
-
-        if (handle) {
-            const dividerY = barY + (barHeight * 0.56);
-            const dividerWidth = boxWidth - paddingLeft - paddingRight - reservedSpaceForLogo;
-            ctx.fillStyle = 'rgba(250, 186, 9, 0.35)';
-            ctx.fillRect(animatedBoxX + paddingLeft, dividerY, dividerWidth, 2 * scale);
-        }
-
-        const textStartX = animatedBoxX + paddingLeft;
-        ctx.fillStyle = COLOR_WHITE;
+        const nameFontSize = 46 * scale;
+        const handleFontSize = 27 * scale;
         ctx.font = '800 ' + nameFontSize + 'px "Segoe UI", Roboto, sans-serif';
-        ctx.textBaseline = 'middle';
-        const nameY = handle ? (barY + barHeight * 0.33) : (barY + barHeight * 0.5);
-        ctx.fillText(name, textStartX, nameY);
+        const nameWidth = ctx.measureText(name).width;
+        ctx.font = '600 ' + handleFontSize + 'px "Segoe UI", Roboto, sans-serif';
+        const iconSpace = (network !== 'none' && handle) ? (36 * scale) : 0;
+        const handleWidth = handle ? (ctx.measureText(handle).width + iconSpace) : 0;
 
-        if (handle) {
-            const handleY = barY + barHeight * 0.77;
-            let currentX = textStartX;
-            if (network !== 'none') {
-                const iconSize = 25 * scale;
-                drawSocialIcon(ctx, network, currentX, handleY - iconSize / 2, iconSize, COLOR_YELLOW);
-                currentX += iconSize + (10 * scale);
-            }
-            ctx.fillStyle = COLOR_YELLOW;
-            ctx.font = '600 ' + handleFontSize + 'px "Segoe UI", Roboto, sans-serif';
-            ctx.fillText(handle, currentX, handleY);
-        }
+        const logoSize = 65 * scale; 
+        const logoPadding = 10 * scale;
+        const reservedSpaceForLogo = logoSize + (15 * scale); 
+        const contentWidth = Math.max(nameWidth, handleWidth);
+        const paddingLeft = 44 * scale;
+        const paddingRight = 48 * scale;
+        const accentStripeWidth = 14 * scale;
+        const boxWidth = Math.max(380 * scale, contentWidth + paddingLeft + paddingRight + reservedSpaceForLogo);
 
-        if (cachedLogoCanvas) {
+        if (barProgress > 0.01) {
             ctx.save();
-            const logoCenterX = animatedBoxX + boxWidth - (logoSize / 2) - (logoPadding / 2);
-            const logoCenterY = barY + (logoSize / 2) - (logoPadding / 2);
-            ctx.translate(logoCenterX, logoCenterY);
-            ctx.rotate(10 * Math.PI / 180); 
-            ctx.drawImage(cachedLogoCanvas, -logoSize/2, -logoSize/2, logoSize, logoSize);
+            ctx.beginPath();
+            ctx.rect(barStartX, barY - (20 * scale), boxWidth + (40 * scale), barHeight + (40 * scale));
+            ctx.clip();
+            const animatedBoxX = barStartX - (1 - barProgress) * boxWidth;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            roundRect(ctx, animatedBoxX + (6 * scale), barY + (8 * scale), boxWidth, barHeight, 14 * scale);
+            ctx.fill();
+            ctx.fillStyle = COLOR_BLUE;
+            roundRect(ctx, animatedBoxX, barY, boxWidth, barHeight, 14 * scale);
+            ctx.fill();
+            ctx.fillStyle = COLOR_YELLOW;
+            roundRect(ctx, animatedBoxX + boxWidth - accentStripeWidth, barY, accentStripeWidth, barHeight, 6 * scale);
+            ctx.fill();
+            if (handle) {
+                const dividerY = barY + (barHeight * 0.56);
+                const dividerWidth = boxWidth - paddingLeft - paddingRight - reservedSpaceForLogo;
+                ctx.fillStyle = 'rgba(250, 186, 9, 0.35)';
+                ctx.fillRect(animatedBoxX + paddingLeft, dividerY, dividerWidth, 2 * scale);
+            }
+            const textStartX = animatedBoxX + paddingLeft;
+            ctx.fillStyle = COLOR_WHITE;
+            ctx.font = '800 ' + nameFontSize + 'px "Segoe UI", Roboto, sans-serif';
+            ctx.textBaseline = 'middle';
+            const nameY = handle ? (barY + barHeight * 0.33) : (barY + barHeight * 0.5);
+            ctx.fillText(name, textStartX, nameY);
+            if (handle) {
+                const handleY = barY + barHeight * 0.77;
+                let currentX = textStartX;
+                if (network !== 'none') {
+                    const iconSize = 25 * scale;
+                    drawSocialIcon(ctx, network, currentX, handleY - iconSize / 2, iconSize, COLOR_YELLOW);
+                    currentX += iconSize + (10 * scale);
+                }
+                ctx.fillStyle = COLOR_YELLOW;
+                ctx.font = '600 ' + handleFontSize + 'px "Segoe UI", sans-serif';
+                ctx.fillText(handle, currentX, handleY);
+            }
+            if (cachedLogoCanvas) {
+                ctx.save();
+                const logoCenterX = animatedBoxX + boxWidth - (logoSize / 2) - (logoPadding / 2);
+                const logoCenterY = barY + (logoSize / 2) - (logoPadding / 2);
+                ctx.translate(logoCenterX, logoCenterY);
+                ctx.rotate(10 * Math.PI / 180);
+                ctx.drawImage(cachedLogoCanvas, -logoSize/2, -logoSize/2, logoSize, logoSize);
+                ctx.restore();
+            }
             ctx.restore();
         }
-        ctx.restore();
-    }
 
-    if (frameProgress > 0.01) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-        roundRect(ctx, frameX + (6 * scale), frameY + (8 * scale), frameW, frameH, frameRadius);
-        ctx.fill();
-        const grad = ctx.createLinearGradient(frameX, frameY, frameX, frameY + frameH);
-        grad.addColorStop(0, COLOR_BLUE); grad.addColorStop(1, COLOR_BLUE_DARK);
-        ctx.fillStyle = grad;
-        roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
-        ctx.fill();
-        ctx.save();
-        roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
-        ctx.clip();
-        if (cachedAvatarCanvas) {
-            const imgAspect = cachedAvatarCanvas.width / cachedAvatarCanvas.height;
-            const frameAspect = frameW / frameH;
-            let baseW, baseH;
-            if (imgAspect > frameAspect) { baseH = frameH; baseW = frameH * imgAspect; } 
-            else { baseW = frameW; baseH = frameW / imgAspect; }
-            const finalW = baseW * imgMultiplier; const finalH = baseH * imgMultiplier;
-            const photoX = frameX + (frameW - finalW) / 2;
-            const photoY = (frameY + frameH) - finalH;
-            ctx.drawImage(cachedAvatarCanvas, photoX, photoY, finalW, finalH);
-        } else {
-            drawPlaceholderAvatar(ctx, frameX, frameY + (10 * scale), frameW, frameH - (10 * scale), scale);
+        if (frameProgress > 0.01) {
+            ctx.save();
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            roundRect(ctx, frameX + (6 * scale), frameY + (8 * scale), frameW, frameH, frameRadius);
+            ctx.fill();
+            const grad = ctx.createLinearGradient(frameX, frameY, frameX, frameY + frameH);
+            grad.addColorStop(0, COLOR_BLUE); grad.addColorStop(1, COLOR_BLUE_DARK);
+            ctx.fillStyle = grad;
+            roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
+            ctx.fill();
+            ctx.save();
+            roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
+            ctx.clip();
+            if (cachedAvatarCanvas) {
+                const imgAspect = cachedAvatarCanvas.width / cachedAvatarCanvas.height;
+                const frameAspect = frameW / frameH;
+                let baseW, baseH;
+                if (imgAspect > frameAspect) { baseH = frameH; baseW = frameH * imgAspect; } 
+                else { baseW = frameW; baseH = frameW / imgAspect; }
+                const finalW = baseW * imgMultiplier; const finalH = baseH * imgMultiplier;
+                const photoX = frameX + (frameW - finalW) / 2;
+                const photoY = (frameY + frameH) - finalH;
+                ctx.drawImage(cachedAvatarCanvas, photoX, photoY, finalW, finalH);
+            } else {
+                drawPlaceholderAvatar(ctx, frameX, frameY + (10 * scale), frameW, frameH - (10 * scale), scale);
+            }
+            ctx.restore();
+            ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale;
+            roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
+            ctx.stroke();
+            ctx.restore();
         }
-        ctx.restore();
-        ctx.strokeStyle = COLOR_YELLOW; ctx.lineWidth = 5 * scale;
-        roundRect(ctx, frameX, frameY, frameW, frameH, frameRadius);
-        ctx.stroke();
-        ctx.restore();
+
+    // --- NOVO ESTILO COMPACTO (COM ANIMAÇÃO) ---
+    } else {
+        const pillWidth = 550 * scale;
+        const pillHeight = 90 * scale;
+        const pillRadius = 45 * scale;
+        const pillY = H - marginY - pillHeight;
+        const pillX_base = marginX;
+
+        // 1. ANIMAÇÃO DA FOTO (O "Frame" do Compacto)
+        // Usamos o frameProgress para fazer o avatar crescer (pop-in)
+        if (frameProgress > 0.01) {
+            const avatarSize = 70 * scale;
+            const avatarX = pillX_base + 10 * scale;
+            const avatarY = pillY + (pillHeight - avatarSize) / 2;
+            
+            // Efeito de "pop" baseado no frameProgress
+            const scalePop = easeOutCubic(frameProgress); 
+            const currentAvatarSize = avatarSize * scalePop;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.3)';
+            ctx.shadowBlur = 15 * scale;
+            ctx.shadowOffsetY = 10 * scale;
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            roundRect(ctx, pillX_base, pillY, pillWidth, pillHeight, pillRadius);
+            ctx.fill();
+            ctx.restore();
+
+            // Desenho do Avatar Circular
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2);
+            ctx.clip();
+            if (cachedAvatarCanvas) {
+                ctx.drawImage(cachedAvatarCanvas, avatarX, avatarY, currentAvatarSize, currentAvatarSize);
+            } else {
+                drawPlaceholderAvatar(ctx, avatarX, avatarY, currentAvatarSize, currentAvatarSize, 1);
+            }
+            ctx.restore();
+            
+            // Borda do Avatar
+            ctx.strokeStyle = COLOR_YELLOW;
+            ctx.lineWidth = 3 * scale;
+            ctx.beginPath();
+            ctx.arc(avatarX + currentAvatarSize/2, avatarY + currentAvatarSize/2, currentAvatarSize/2, 0, Math.PI * 2);
+            ctx.stroke();
+        }
+
+        // 2. ANIMAÇÃO DA BARRA (A Pílula e o Texto)
+        if (barProgress > 0.01) {
+            // O pillX desliza da esquerda para a posição base
+            const pillX_animated = pillX_base - (1 - barProgress) * pillWidth;
+
+            ctx.save();
+            // Fundo da Pílula
+            ctx.fillStyle = COLOR_BLUE;
+            roundRect(ctx, pillX_animated, pillY, pillWidth, pillHeight, pillRadius);
+            ctx.fill();
+            
+            // Detalhe de Cor (Accent)
+            ctx.fillStyle = COLOR_YELLOW;
+            roundRect(ctx, pillX_animated + pillWidth - (14 * scale), pillY, 14 * scale, pillHeight, 6 * scale);
+            ctx.fill();
+
+            // Texto
+            const textStartX = pillX_animated + 90 * scale; // Espaço para o avatar
+            const textBottomLimit = pillX_animated + pillWidth - 80 * scale;
+
+            ctx.fillStyle = COLOR_WHITE;
+            ctx.font = '800 ' + (32 * scale) + 'px "Segoe UI", sans-serif';
+            ctx.textBaseline = 'top';
+            ctx.fillText(name, textStartX, pillY + 15 * scale);
+
+            if (handle) {
+                ctx.fillStyle = COLOR_YELLOW;
+                ctx.font = '600 ' + (20 * scale) + 'px "Segoe UI", sans-serif';
+                ctx.textBaseline = 'top';
+                ctx.fillText(handle, textStartX, pillY + 50 * scale);
+            }
+
+            // Logo Sticker
+            if (cachedLogoCanvas) {
+                ctx.save();
+                const logoSize = 55 * scale;
+                const logoX = pillX_animated + pillWidth - logoSize - 10 * scale;
+                const logoY = pillY + 10 * scale;
+                ctx.translate(logoX + logoSize/2, logoY + logoSize/2);
+                ctx.rotate(10 * Math.PI / 180);
+                ctx.drawImage(cachedLogoCanvas, -logoSize/2, -logoSize/2, logoSize, logoSize);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
     }
 }
+
+
 
 function scheduleDraw() {
     if (isAnimating || renderPending) return;
