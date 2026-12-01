@@ -3,101 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GeekStorm - Lower Thirds Animados v2</title>
+    <title>GeekStorm - Lower Thirds Editor</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-    <header>
-        <h1>GeekStorm Lower Thirds v2</h1>
-        <p>Gerador animado com moldura, logo e transparência (1080p / 720p)</p>
-    </header>
+    <!-- CAMADA DE FUNDO (Tijolos e Luz) -->
+    <div class="brick-wall-container">
+        <script>
+            const container = document.querySelector('.brick-wall-container');
+            for (let i = 0; i < 30; i++) {
+                const row = document.createElement('div');
+                row.className = 'brick-row';
+                for (let j = 0; j < 25; j++) {
+                    const brick = document.createElement('div');
+                    brick.className = 'brick';
+                    row.appendChild(brick);
+                }
+                container.appendChild(row);
+            }
+        </script>
+        <div class="blue-lighting"></div>
+        <div class="lightning-flash"></div>
+        <div class="bolt bolt-left"></div>
+        <div class="bolt bolt-right"></div>
+    </div>
 
-    <div class="container">
-        <!-- Pré-visualização -->
-        <div class="preview-wrapper">
-            <span class="badge-preview" id="resBadge">1920x1080 (Full HD)</span>
-            <canvas id="ltCanvas" width="1920" height="1080"></canvas>
-        </div>
+    <!-- CAMADA DE INTERFACE (O Editor) -->
+    <div class="main-wrapper">
+        <header>
+            <h1>GeekStorm Lower Thirds</h1>
+            <p>Gerador animado de Motion Graphics</p>
+        </header>
 
-        <!-- Botões de Ação (Animação e Exportação) -->
-        <div class="action-buttons">
-            <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (7s)</button>
-            <button type="button" class="btn-primary" id="recordVideoBtn">🎥 Gravar Vídeo (.webm)</button>
-            <button type="button" class="btn-outline" id="downloadPngBtn">🖼️ PNG Estático</button>
-        </div>
-        <p class="status-msg" id="statusMsg"></p>
-
-        <!-- Controlos -->
-        <div class="controls">
-            <div class="input-group">
-                <label for="hostName">Nome do Host / Convidado</label>
-                <input type="text" id="hostName" value="Roberto Coutinho" placeholder="Ex: Ricardo Araújo">
+        <div class="container">
+            <div class.preview-wrapper">
+                <canvas id="ltCanvas" width="1920" height="1080"></canvas>
+                <span class="badge-preview" id="resBadge">1920x1080 (Full HD)</span>
             </div>
 
-            <div class="input-group">
-                <label for="socialHandle">Handle (@ Rede Social)</label>
-                <input type="text" id="socialHandle" value="@geekstorm.pt" placeholder="Ex: @utilizador">
+            <div class="action-buttons">
+                <button type="button" class="btn-secondary" id="playAnimBtn">▶ Pré-visualizar (7s)</button>
+                <button type="button" class="btn-primary" id="recordVideoBtn">🎥 Gravar Vídeo (.webm)</button>
+                <button type="button" class="btn-outline" id="downloadPngBtn">🖼️ PNG Estático</button>
             </div>
+            <p class="status-msg" id="statusMsg"></p>
 
-            <div class="input-group">
-                <label for="socialNetwork">Rede Social (Ícone)</label>
-                <select id="socialNetwork">
-                    <option value="instagram">Instagram</option>
-                    <option value="youtube">YouTube</option>
-                    <option value="twitter">X / Twitter</option>
-                    <option value="tiktok">TikTok</option>
-                    <option value="twitch">Twitch</option>
-                    <option value="none">Sem ícone (apenas texto)</option>
-                </select>
-            </div>
-
-            <div class="input-group">
-                <label for="resolution">Resolução de Exportação</label>
-                <select id="resolution">
-                    <option value="1080">1080p (1920 x 1080)</option>
-                    <option value="720">720p (1280 x 720)</option>
-                </select>
-            </div>
-             <div class="input-group">
-                    <label for="podcastSelect">Podcast / Programa</label>
-                        <select id="podcastSelect">
+            <div class="controls">
+                <div class="input-group">
+                    <label>Nome do Host / Convidado</label>
+                    <input type="text" id="hostName" value="Roberto Coutinho">
+                </div>
+                <div class="input-group">
+                    <label>Handle (@ Rede Social)</label>
+                    <input type="text" id="socialHandle" value="@geekstorm.pt">
+                </div>
+                <div class="input-group">
+                    <label>Rede Social</label>
+                    <select id="socialNetwork">
+                        <option value="instagram">Instagram</option>
+                        <option value="youtube">YouTube</option>
+                        <option value="twitter">X / Twitter</option>
+                        <option value="tiktok">TikTok</option>
+                        <option value="twitch">Twitch</option>
+                        <option value="none">Sem ícone</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Resolução</label>
+                    <select id="resolution">
+                        <option value="1080">1080p (Full HD)</option>
+                        <option value="720">720p (HD)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Podcast / Programa</label>
+                    <select id="podcastSelect">
                         <option value="default">GeekStorm (Padrão)</option>
                         <option value="gs_podcast">GS - o Podcast</option>
                         <option value="fora_consola">Fora da Consola</option>
                         <option value="ficha_tecnica">Ficha Técnica</option>
                         <option value="ntsc">NTSC</option>
-                        <option value="discussao_dorayakis">Discussão e Dorayakis</option>
+                        <option value="discussio_dorayakis">Discussão e Dorayakis</option>
                     </select>
+                </div>
+                <div class="input-group">
+                    <label>Layout</label>
+                    <select id="layoutSelect">
+                        <option value="classic">Clássico (Vertical + Barra)</option>
+                        <option value="compact">Compacto (Pílula Horizontal)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Foto do Host</label>
+                    <input type="file" id="avatarInput" accept="image/*">
+                </div>
+                <div class="input-group">
+                    <label>Zoom da Foto: <span id="scaleVal">100%</span></label>
+                    <input type="range" id="imgScale" min="70" max="150" value="100">
+                </div>
+                <div class="input-group full-width">
+                    <label>Logo</label>
+                    <input type="file" id="logoInput" accept="image/*">
+                </div>
             </div>
-            <div class="input-group">
-                <label for="layoutSelect">Layout (Estilo de Visualização)</label>
-                <select id="layoutSelect">
-                    <option value="classic">Clássico (Vertical + Barra)</option>
-                    <option value="compact">Compacto (Pílula Horizontal)</option>
-                </select>
-            </div>
-            <div class="input-group">
-                <label for="avatarInput">Foto do Host/Convidado (PNG sem fundo)</label>
-                <input type="file" id="avatarInput" accept="image/*">
-            </div>
-
-            <div class="input-group">
-                <label for="imgScale">Zoom da Foto na Moldura: <span id="scaleVal">100%</span></label>
-                <input type="range" id="imgScale" min="70" max="150" value="100">
-            </div>
-
-            <div class="input-group full-width">
-                <label for="logoInput">Logo (Carrega automático de <code>logo/logo.png</code> ou escolhe aqui se falhar)</label>
-                <input type="file" id="logoInput" accept="image/*">
-            </div>
-           
-
-
         </div>
     </div>
 
-    <script src="script1.js"></script>
+    <script src="script.js"></script>
 </body>
 </html>
 

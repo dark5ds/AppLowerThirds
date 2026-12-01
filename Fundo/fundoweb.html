@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundo Stream GeekStorm - Tijolos Nativos</title>
+    <style>
+        /* Reset básico */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #030611;
+        }
+
+        /* Contentor da Parede de Tijolos em CSS Grid */
+        .brick-wall-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 4px; /* Linha de cimento horizontal */
+            background-color: #03050a; /* Cor do cimento escuro */
+            z-index: 1;
+        }
+
+        /* Linhas da parede */
+        .brick-row {
+            display: flex;
+            width: 100%;
+            height: 45px; /* Altura de cada tijolo */
+            gap: 4px; /* Linha de cimento vertical */
+        }
+
+        /* Desfasamento das linhas ímpares para criar o efeito real de tijolo */
+        .brick-row:nth-child(odd) {
+            transform: translateX(-40px);
+        }
+
+        /* Cada tijolo individual gerado por código */
+        .brick {
+            flex-shrink: 0;
+            width: 110px; /* Largura do tijolo */
+            height: 100%;
+            background-color: #090e1a; /* Tom escuro base do tijolo */
+            border-radius: 2px;
+        }
+
+        /* Camada do degradê azul idêntico ao do Podcast */
+        .blue-lighting {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* Foco de azul forte ao centro que escurece nas bordas */
+            background: radial-gradient(circle, rgba(16, 49, 131, 0.9) 0%, rgba(6, 17, 46, 0.95) 55%, rgba(0, 0, 0, 1) 100%);
+            mix-blend-mode: screen; /* Fusão perfeita com os tijolos HTML por baixo */
+            z-index: 2;
+            pointer-events: none;
+        }
+
+        /* Efeito de Flash do Trovão */
+        .lightning-flash {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #ffffff;
+            opacity: 0;
+            z-index: 3;
+            mix-blend-mode: overlay;
+            animation: thunderFlash 8s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* Raios verticais */
+        .bolt {
+            position: absolute;
+            top: 0;
+            width: 120px;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(200, 220, 255, 0.6), transparent);
+            filter: blur(8px);
+            opacity: 0;
+            z-index: 4;
+            pointer-events: none;
+        }
+
+        .bolt-left {
+            left: 20%;
+            transform: skewX(-15deg);
+            animation: boltStrike 8s ease-in-out infinite;
+            animation-delay: 0.1s;
+        }
+
+        .bolt-right {
+            right: 25%;
+            transform: skewX(10deg);
+            animation: boltStrike 8s ease-in-out infinite;
+            animation-delay: 0.2s;
+        }
+
+        /* Contentor do Logótipo */
+        .logo-container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            animation: floatLogo 4s ease-in-out infinite alternate;
+        }
+
+        .logo-container img {
+            max-width: 450px;
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 0 25px rgba(0, 102, 255, 0.7));
+        }
+
+        /* --- ANIMAÇÕES --- */
+
+        /* Animação do Clarão (Flash duplo) */
+        @keyframes thunderFlash {
+            0%, 90%, 95%, 100% { opacity: 0; }
+            91% { opacity: 0.5; } 
+            92% { opacity: 0.1; }
+            93% { opacity: 0.7; }
+        }
+
+        /* Animação dos Raios Silhueta */
+        @keyframes boltStrike {
+            0%, 90%, 95%, 100% { opacity: 0; }
+            91% { opacity: 0.3; }
+            93% { opacity: 0.6; }
+        }
+
+        /* Logótipo a flutuar */
+        @keyframes floatLogo {
+            0% { transform: translateY(0px); }
+            100% { transform: translateY(-12px); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Parede de Tijolos Estruturada com Elementos HTML repetidos -->
+    <div class="brick-wall-container">
+        <!-- Criamos 30 linhas de tijolos (suficiente para preencher ecrãs 1080p e 4K) -->
+        <!-- Cada linha tem vários tijolos para garantir largura total -->
+        <script>
+            // Este pequeno script gera os tijolos automaticamente sem poluir o teu ficheiro com milhares de linhas de texto
+            const container = document.querySelector('.brick-wall-container');
+            for (let i = 0; i < 30; i++) {
+                const row = document.createElement('div');
+                row.className = 'brick-row';
+                // Cria 25 tijolos por linha para cobrir qualquer ecrã largo
+                for (let j = 0; j < 25; j++) {
+                    const brick = document.createElement('div');
+                    brick.className = 'brick';
+                    row.appendChild(brick);
+                }
+                container.appendChild(row);
+            }
+        </script>
+    </div>
+
+    <!-- Camada de Cor e Iluminação -->
+    <div class="blue-lighting"></div>
+
+    <!-- Efeitos de Relâmpago -->
+    <div class="lightning-flash"></div>
+    <div class="bolt bolt-left"></div>
+    <div class="bolt bolt-right"></div>
+
+   
+
+</body>
+</html>
