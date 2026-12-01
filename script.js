@@ -33,7 +33,7 @@ const COLOR_BLUE_DARK = '#052640';
 const COLOR_YELLOW = '#faba09';
 const COLOR_WHITE = '#ffffff';
 
-const ANIM_DURATION_MS = 5000; // Duração total exata: 5 segundos
+const ANIM_DURATION_MS = 7000; // Duração total exata: 5 segundos
 
 /* =========================================================
    3. OTIMIZAÇÃO DE IMAGENS (FOTO E LOGO)
@@ -110,24 +110,31 @@ function getAnimationProgress(elapsedMs) {
     let frameProgress = 1;
     let barProgress = 1;
 
-    if (elapsedMs < 650) {
-        frameProgress = easeOutCubic(Math.max(0, elapsedMs / 650));
-    } else if (elapsedMs > 4350) {
-        frameProgress = 1 - easeInCubic(Math.min(1, (elapsedMs - 4350) / 650));
+    // --- ANIMAÇÃO DO FRAME (A MOLDURA) ---
+    if (elapsedMs < 1000) {
+        // Entrada: Sobe suavemente durante o primeiro 1 segundo
+        frameProgress = easeOutCubic(Math.max(0, elapsedMs / 1000));
+    } else if (elapsedMs > 5500) {
+        // Saída: Desce durante os últimos 1.5 segundos (do 5.5s ao 7s)
+        frameProgress = 1 - easeInCubic(Math.min(1, (elapsedMs - 5500) / 1500));
     }
 
-    if (elapsedMs < 450) {
+    // --- ANIMAÇÃO DA BARRA (O TEXTO) ---
+    if (elapsedMs < 600) {
         barProgress = 0;
-    } else if (elapsedMs < 1150) {
-        barProgress = easeOutCubic((elapsedMs - 450) / 700);
-    } else if (elapsedMs > 3900 && elapsedMs <= 4450) {
-        barProgress = 1 - easeInCubic((elapsedMs - 3900) / 550);
-    } else if (elapsedMs > 4450) {
+    } else if (elapsedMs < 1600) {
+        // Entrada da barra: entre 0.6s e 1.6s
+        barProgress = easeOutCubic((elapsedMs - 600) / 1000);
+    } else if (elapsedMs > 5000 && elapsedMs <= 6000) {
+        // Saída da barra: entre 5s e 6s
+        barProgress = 1 - easeInCubic((elapsedMs - 5000) / 1000);
+    } else if (elapsedMs > 6000) {
         barProgress = 0;
     }
 
     return { frameProgress, barProgress };
 }
+
 
 function roundRect(ctx, x, y, width, height, radius) {
     ctx.beginPath();
@@ -234,7 +241,7 @@ function drawLowerThird(frameProgress = 1, barProgress = 1) {
     const frameRadius = 18 * scale;
 
     // Deslocamento vertical da animação (sobe de baixo para cima)
-    const maxOffsetY = frameH + marginY + (60 * scale);
+    const maxOffsetY = frameH + marginY + (150 * scale);
     const currentOffsetY = (1 - frameProgress) * maxOffsetY;
 
     const frameX = marginX;
